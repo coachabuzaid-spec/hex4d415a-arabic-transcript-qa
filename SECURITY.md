@@ -1,0 +1,2 @@
+# Security
+Do not use this tool to approve speech automatically or upload sensitive transcripts to public issues. Apply file size limits before reading untrusted files. Report vulnerabilities privately using the repository's private reporting feature if available.
