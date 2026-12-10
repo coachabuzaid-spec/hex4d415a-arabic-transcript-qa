@@ -39,3 +39,26 @@ if __name__=="__main__":
         actual=json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8-sig"))["transcript"]
         result=assess(expected,actual)
     print(json.dumps(result,ensure_ascii=True,indent=2))
+
+
+def assess_segments(segments,critical_terms=()):
+    """Compare aligned caller-supplied segments and exact token occurrence counts."""
+    if not isinstance(segments,(list,tuple)) or not 1<=len(segments)<=100:raise ValueError("invalid segments")
+    if not isinstance(critical_terms,(list,tuple)) or len(critical_terms)>100:raise ValueError("invalid terms")
+    terms=[]
+    for term in critical_terms:
+        if not isinstance(term,str) or len(term)>200:raise ValueError("invalid term")
+        t=tuple(tokens(term))
+        if not t or len(t)>10:raise ValueError("invalid term")
+        if t not in terms:terms.append(t)
+    def count(words,term):return sum(tuple(words[i:i+len(term)])==term for i in range(len(words)-len(term)+1))
+    reports=[]
+    for i,s in enumerate(segments):
+        if not isinstance(s,dict) or set(s)!={"expected","recognized"}:raise ValueError("invalid segment")
+        r=assess(s["expected"],s["recognized"]);a,b=tokens(s["expected"]),tokens(s["recognized"])
+        changes=[]
+        for term in terms:
+            x,y=count(a,term),count(b,term)
+            if x!=y:changes.append({"term":" ".join(term),"expected_count":x,"recognized_count":y})
+        reports.append({"segment":i,**r,"custom_term_changes":changes})
+    return {"segments":reports,"flagged_segments":[r["segment"] for r in reports if r["state"]=="requires_pronunciation_review" or r["custom_term_changes"]],"approved":False}

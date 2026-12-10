@@ -38,3 +38,4 @@ Apache-2.0. See LICENSE and NOTICE.
 ## Commercial roadmap
 
 Arabic Voice Engine: planned USD 99 per workstation, perpetual license for a specified major version. The full commercial product is not released or available for purchase. This module is free.
+## 0.2.0-beta.1: assess_segments reports per-segment transcript differences and caller-specified normalized term/phrase occurrence changes. Caller aligns segments. No ASR, diacritic accuracy or pronunciation approval.
